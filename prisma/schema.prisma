@@ -1,0 +1,135 @@
+// Prisma schema - SQLite for dev, PostgreSQL for prod (change provider + DATABASE_URL)
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Seed: npx tsx prisma/seed.ts
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NextAuth.js models
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          String    @default("user") // admin | user
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  collaborators       Collaborator[]
+  posts              Post[]
+  scheduledPosts     ScheduledPost[]
+  platformConnections PlatformConnection[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Collaborator {
+  id          String   @id @default(uuid())
+  userId      String
+  displayName String
+  usernames   Json     // { [platformId]: string }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  userId    String
+  caption   String
+  hashtags  Json     // string[]
+  platforms Json     // string[] (platform IDs)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Scheduled posts: stored until scheduledFor time, then published by cron
+model ScheduledPost {
+  id                    String   @id @default(cuid())
+  userId                String
+  caption               String
+  hashtags              Json     // string[]
+  platforms             Json     // string[] (platform IDs)
+  contentRating         String   // "sfw" | "nsfw"
+  freePreviewDefault    Boolean  @default(false)
+  freePreviewPerMedia   Json     // boolean[]
+  priceCents            Int?
+  taggedCollaboratorIds  Json     // string[]
+  scheduledFor          DateTime
+  mediaPaths            Json     // string[] (paths under uploads/scheduled/<id>/)
+  createdAt             DateTime @default(now())
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([scheduledFor])
+}
+
+// Temporary OAuth state for PKCE flow (deleted after use)
+model OAuthState {
+  id           String   @id @default(cuid())
+  state        String   @unique
+  codeVerifier String
+  userId       String
+  platformId   String
+  expiresAt    DateTime
+
+  @@index([state])
+}
+
+// Platform connections for publishing (OAuth or credentials/API)
+model PlatformConnection {
+  id          String   @id @default(cuid())
+  userId      String
+  platformId  String   // x, instagram, youtube, facebook, reddit, telegram, tiktok, snapchat
+  credentials Json     // OAuth: { access_token, refresh_token, expires_at }; credentials: { apiKey, ... }
+  label       String?  // e.g. "Connected as @handle"
+  connectedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platformId])
+  @@index([userId])
+}

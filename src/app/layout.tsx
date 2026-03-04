@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import ThemeRegistry from "@/components/ThemeRegistry";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Content Creator Dashboard",
+  description: "Prepare content once and post to multiple platforms",
+};
+
+import Providers from "@/components/Providers";
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body>
+        <ThemeRegistry>
+          <Providers>{children}</Providers>
+        </ThemeRegistry>
+      </body>
+    </html>
+  );
+}

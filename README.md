@@ -2,8 +2,6 @@
 
 Prepare content once and post to multiple mainstream platforms (X, Instagram, YouTube, Facebook, Reddit, TikTok, Snapchat, etc.) from a single dashboard.
 
-This version removes support for adult-content sites and focuses only on mainstream social media and messaging platforms.
-
 ## Tech stack
 
 - **Frontend:** Next.js (App Router), MUI (Material UI), React 19

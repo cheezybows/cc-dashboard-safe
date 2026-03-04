@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerUserId } from "@/lib/session";
 import { prisma } from "@/lib/db";
 
-type PlatformId = "x" | "instagram" | "youtube" | "facebook" | "reddit" | "onlyfans" | "fansly";
+type PlatformId = "x" | "instagram" | "youtube" | "facebook" | "reddit" | "telegram" | "tiktok" | "snapchat";
 
 const VALID_PLATFORMS: PlatformId[] = [
-  "x", "instagram", "youtube", "facebook", "reddit", "onlyfans", "fansly",
+  "x", "instagram", "youtube", "facebook", "reddit", "telegram", "tiktok", "snapchat",
 ];
 
 /**

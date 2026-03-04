@@ -5,7 +5,7 @@ import { generatePKCE, buildAuthorizeUrl } from "@/lib/platforms/oauth";
 import { OAUTH_PLATFORMS } from "@/lib/platforms/config";
 import crypto from "crypto";
 
-type PlatformId = "x" | "instagram" | "youtube" | "facebook" | "reddit" | "onlyfans" | "fansly";
+type PlatformId = "x" | "instagram" | "youtube" | "facebook" | "reddit" | "tiktok" | "snapchat";
 
 /**
  * GET /api/connected-accounts/[platform]/connect
